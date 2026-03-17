@@ -66,9 +66,22 @@
         - tmux
     when: ansible_os_family == "Debian"
 
+  - name: check for pipx
+    command: which pipx
+    ignore_errors: True
+    register: pipx
+
   - name: install virtualfish pip package
     pip:
       name: virtualfish
+    when: pipx.rc != 0
+
+  - name: install virtualfish pipx package
+    pip:
+      name: virtualfish
+      state: present
+      executable: pipx
+    when: pipx.rc == 0
 
   - name: install font
     copy:
@@ -127,9 +140,7 @@
     when: install_omf
 
   - name: get omf
-    get_url:
-      url: https://get.oh-my.fish
-      dest: "{{ path }}"
+    command: curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install | fish
     when: install_omf
 
   - name: install omf
